@@ -1,1 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeluangKita — Portal Info Magang, Lomba & Beasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="brand-icon">🚀</span>
+        <div>
+          <h1>PeluangKita</h1>
+          <p>Hub Magang, Lomba & Beasiswa Mahasiswa</p>
+        </div>
+      </div>
 
+      <div class="nav-actions">
+        <button id="btnSavedFilter" class="btn btn-outline">
+          🔖 Tersimpan (<span id="savedCount">0</span>)
+        </button>
+        <button id="btnOpenAdmin" class="btn btn-primary">
+          + Panel Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Statistik Ringkas -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">✨ Update Peluang Kampus & Nasional</div>
+      <h2>Temukan Jalan Terbaik untuk Karier dan Prestasimu</h2>
+      <p>Eksplorasi ratusan informasi magang bersertifikat, kompetisi tingkat nasional, hingga beasiswa pendidikan dalam satu tempat.</p>
+
+      <!-- Search & Filter Bar -->
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari posisi, penyelenggara, atau kata kunci (misal: UI/UX, BUMN, Fully Funded)..." />
+        </div>
+        <select id="sortSelect" aria-label="Urutkan">
+          <option value="deadline-asc">Deadline Terdekat</option>
+          <option value="newest">Terbaru Ditambahkan</option>
+        </select>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs" id="categoryTabs">
+        <button class="tab active" data-category="Semua">Semua Peluang</button>
+        <button class="tab" data-category="Magang">💼 Magang</button>
+        <button class="tab" data-category="Lomba">🏆 Lomba</button>
+        <button class="tab" data-category="Beasiswa">🎓 Beasiswa</button>
+      </div>
+
+      <!-- Statistik Cepat -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <strong id="statTotal">0</strong>
+          <span>Total Peluang</span>
+        </div>
+        <div class="stat-item">
+          <strong id="statActive">0</strong>
+          <span>Masih Buka</span>
+        </div>
+        <div class="stat-item">
+          <strong id="statUrgent">0</strong>
+          <span>Segera Tutup (&lt;7 Hari)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Daftar Kartu Peluang -->
+  <main class="container main-section">
+    <div class="section-header">
+      <h3 id="listTitle">Menampilkan Semua Peluang</h3>
+      <button id="btnResetData" class="btn-link" title="Kembalikan data awal bawaan">Reset Data Demo</button>
+    </div>
+
+    <div id="opportunityGrid" class="cards-grid">
+      <!-- Kartu akan dirender otomatis melalui script.js -->
+    </div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-emoji">📭</div>
+      <h4>Tidak ada peluang yang cocok</h4>
+      <p>Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 PeluangKita — Dibuat untuk mempermudah mahasiswa meraih peluang terbaik.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Detail Peluang -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close="detailModal">✕</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Panel Admin (Tambah & Edit Data) -->
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="adminModal"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" data-close="adminModal">✕</button>
+      <h3 id="adminModalTitle">➕ Tambah Info Peluang Baru</h3>
+      <p class="modal-subtitle">Kelola daftar magang, lomba, dan beasiswa yang tampil di halaman utama.</p>
+
+      <form id="opportunityForm" class="admin-form">
+        <input type="hidden" id="oppId" />
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppTitle">Judul Peluang *</label>
+            <input type="text" id="oppTitle" required placeholder="Contoh: UI/UX Design Intern" />
+          </div>
+          <div class="form-group">
+            <label for="oppCategory">Kategori *</label>
+            <select id="oppCategory" required>
+              <option value="Magang">Magang</option>
+              <option value="Lomba">Lomba</option>
+              <option value="Beasiswa">Beasiswa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppOrganizer">Penyelenggara / Instansi *</label>
+            <input type="text" id="oppOrganizer" required placeholder="Contoh: PT Telkom Indonesia" />
+          </div>
+          <div class="form-group">
+            <label for="oppDeadline">Tanggal Penutupan (Deadline) *</label>
+            <input type="date" id="oppDeadline" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppLocation">Lokasi / Sistem *</label>
+            <input type="text" id="oppLocation" required placeholder="Contoh: Remote / Jakarta / Nasional" />
+          </div>
+          <div class="form-group">
+            <label for="oppBenefit">Benefit Utama *</label>
+            <input type="text" id="oppBenefit" required placeholder="Contoh: Uang Saku & Sertifikat" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="oppLink">Link Pendaftaran *</label>
+          <input type="url" id="oppLink" required placeholder="https://..." />
+        </div>
+
+        <div class="form-group">
+          <label for="oppDesc">Deskripsi & Persyaratan Singkat *</label>
+          <textarea id="oppDesc" rows="3" required placeholder="Tuliskan deskripsi singkat, kriteria peserta, atau berkas yang dibutuhkan..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="adminModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveOpp">Simpan Publikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
