@@ -149,3 +149,155 @@
     <script src="script.js"></script>
 </body>
 </html>
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Direktori makanan murah sekitar Kampus UNDIP Tembalang. Temukan kuliner hemat sesuai budget mahasiswa.">
+    <title>KulinerKampus | Direktori Makanan Hemat UNDIP</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo">
+                <span class="logo-icon">🍜</span>
+                <span>Kuliner<span class="logo-accent">Kampus.</span></span>
+            </a>
+
+            <nav>
+                <a href="#beranda">Beranda</a>
+                <a href="#direktori">Direktori</a>
+                <a href="#tentang">Tentang</a>
+            </nav>
+
+            <a href="#direktori" class="nav-button">Cari Makanan</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="beranda">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <span class="eyebrow">📍 AREA UNDIP TEMBALANG</span>
+                    <h1>Makan Enak,<br>Harga Tetap <span>Hemat.</span></h1>
+                    <p>
+                        Temukan berbagai pilihan makanan murah di sekitar
+                        kampus UNDIP. Pilih kuliner favoritmu sesuai budget
+                        tanpa harus bingung mencari.
+                    </p>
+                    <a href="#direktori" class="primary-button">
+                        Jelajahi Kuliner <span>→</span>
+                    </a>
+
+                    <div class="hero-stats">
+                        <div>
+                            <strong>Hemat</strong>
+                            <small>Ramah kantong</small>
+                        </div>
+                        <div>
+                            <strong>Mudah</strong>
+                            <small>Pencarian praktis</small>
+                        </div>
+                        <div>
+                            <strong>Lokal</strong>
+                            <small>Sekitar kampus</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="food-circle">🍛</div>
+                    <div class="floating-card">
+                        <span>💰</span>
+                        <div>
+                            <strong>Mulai Rp8.000</strong>
+                            <small>Pilihan kuliner hemat</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="directory section-padding" id="direktori">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">EXPLORE YOUR FOOD</span>
+                        <h2>Temukan Kuliner Favoritmu</h2>
+                        <p>Pilihan makanan hemat untuk menemani aktivitas kuliahmu.</p>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="searchInput"
+                        placeholder="Cari makanan atau nama tempat makan...">
+                </div>
+
+                <div class="filter-area">
+                    <div class="filter-group" id="categoryFilters">
+                        <button class="filter-btn active" data-category="Semua">Semua</button>
+                        <button class="filter-btn" data-category="Makanan Berat">Makanan Berat</button>
+                        <button class="filter-btn" data-category="Makanan Ringan">Makanan Ringan</button>
+                        <button class="filter-btn" data-category="Minuman">Minuman</button>
+                    </div>
+
+                    <div class="price-filter">
+                        <label for="priceFilter">Maksimal harga:</label>
+                        <select id="priceFilter">
+                            <option value="all">Semua harga</option>
+                            <option value="10000">Rp10.000</option>
+                            <option value="15000">Rp15.000</option>
+                            <option value="20000">Rp20.000</option>
+                            <option value="25000">Rp25.000</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="result-info">
+                    <p id="resultCount">Menampilkan kuliner</p>
+                </div>
+
+                <div class="food-grid" id="foodGrid"></div>
+
+                <div class="empty-state" id="emptyState" hidden>
+                    <span>🍽️</span>
+                    <h3>Makanan tidak ditemukan</h3>
+                    <p>Coba kata kunci atau filter harga lainnya.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="about section-padding" id="tentang">
+            <div class="container about-content">
+                <span class="eyebrow">ABOUT US</span>
+                <h2>Solusi Kuliner Hemat untuk Mahasiswa</h2>
+                <p>
+                    KulinerKampus merupakan direktori digital yang membantu
+                    mahasiswa menemukan informasi pilihan makanan dan minuman
+                    dengan harga terjangkau di sekitar Kampus UNDIP Tembalang.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <a href="#" class="logo">
+                🍜 Kuliner<span class="logo-accent">Kampus.</span>
+            </a>
+            <p>© 2026 KulinerKampus. Direktori Kuliner Mahasiswa UNDIP.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
