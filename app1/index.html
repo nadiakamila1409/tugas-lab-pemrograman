@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SakuKampus — Pencatat Keuangan Mahasiswa</title>
+  <meta name="description" content="Aplikasi pencatat keuangan pribadi mahasiswa yang simple, tanpa database, dengan pencatatan pemasukan & pengeluaran, batas anggaran bulanan, grafik ringkasan, dan model freemium." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">SakuKampus</span>
+          <span class="brand-sub">Keuangan Mahasiswa</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="month-switcher" role="group" aria-label="Pilih bulan">
+          <button type="button" class="icon-btn" id="prev-month-btn" title="Bulan sebelumnya" aria-label="Bulan sebelumnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="month-label" id="current-month-label">Desember 2026</span>
+          <button type="button" class="icon-btn" id="next-month-btn" title="Bulan berikutnya" aria-label="Bulan berikutnya">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="plan-btn" id="header-upgrade-btn">
+          <span class="plan-dot" id="header-plan-dot"></span>
+          <span id="header-plan-text">Upgrade Pro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Summary Cards -->
+    <section class="summary-grid" aria-label="Ringkasan saldo bulan ini">
+      <article class="card summary-card summary-balance">
+        <div class="summary-header">
+          <span class="summary-label">Saldo Bulan Ini</span>
+          <span class="summary-icon icon-teal" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+          </span>
+        </div>
+        <p class="summary-amount" id="total-balance">Rp 0</p>
+        <p class="summary-meta" id="balance-meta">Rasio hemat 0% dari pemasukan</p>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-header">
+          <span class="summary-label">Total Pemasukan</span>
+          <span class="summary-icon icon-income" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          </span>
+        </div>
+        <p class="summary-amount text-income" id="total-income">Rp 0</p>
+        <p class="summary-meta" id="income-count">0 transaksi pemasukan</p>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-header">
+          <span class="summary-label">Total Pengeluaran</span>
+          <span class="summary-icon icon-expense" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+          </span>
+        </div>
+        <p class="summary-amount text-expense" id="total-expense">Rp 0</p>
+        <p class="summary-meta" id="expense-count">0 transaksi pengeluaran</p>
+      </article>
+    </section>
+
+    <!-- Monthly Budget Limit Bar -->
+    <section class="card budget-card" aria-label="Batas anggaran bulanan">
+      <div class="budget-top">
+        <div class="budget-title-group">
+          <h2 class="section-title">Batas Anggaran Bulanan</h2>
+          <span class="status-pill status-safe" id="budget-status-pill">Aman</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="edit-budget-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Atur Batas
+        </button>
+      </div>
+
+      <div class="budget-progress-wrap">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progress-track">
+          <div class="progress-fill" id="budget-progress-fill" style="width: 0%;"></div>
+        </div>
+        <span class="budget-percent" id="budget-percent-text">0%</span>
+      </div>
+
+      <div class="budget-stats">
+        <div class="budget-stat-item">
+          <span class="stat-label">Terpakai</span>
+          <strong class="stat-value" id="budget-used-text">Rp 0</strong>
+        </div>
+        <div class="budget-stat-item">
+          <span class="stat-label">Batas Bulanan</span>
+          <strong class="stat-value" id="budget-limit-text">Rp 1.500.000</strong>
+        </div>
+        <div class="budget-stat-item">
+          <span class="stat-label">Sisa Anggaran</span>
+          <strong class="stat-value" id="budget-remaining-text">Rp 1.500.000</strong>
+        </div>
+        <div class="budget-stat-item">
+          <span class="stat-label">Estimasi Aman / Hari</span>
+          <strong class="stat-value text-teal" id="budget-daily-text">Rp 50.000</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Column: Input Form + Transaction History -->
+      <div class="workspace-left">
+        <!-- Quick Add Transaction Card -->
+        <section class="card" aria-label="Catat transaksi baru">
+          <div class="card-header">
+            <h2 class="section-title">Catat Transaksi</h2>
+            <span class="badge-mvp">MVP Gratis</span>
+          </div>
+
+          <form id="transaction-form" class="tx-form" autocomplete="off">
+            <!-- Type Switch -->
+            <div class="segmented-control" role="radiogroup" aria-label="Jenis transaksi">
+              <button type="button" class="segment-btn active" data-type="expense" id="type-expense-btn" aria-pressed="true">
+                Pengeluaran
+              </button>
+              <button type="button" class="segment-btn" data-type="income" id="type-income-btn" aria-pressed="false">
+                Pemasukan
+              </button>
+            </div>
+
+            <!-- Amount Field -->
+            <div class="form-group">
+              <label for="tx-amount" class="form-label">Nominal (Rp)</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">Rp</span>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="tx-amount"
+                  name="amount"
+                  class="form-input amount-input"
+                  placeholder="25.000"
+                  required
+                />
+              </div>
+              <div class="quick-amounts" aria-label="Nominal cepat">
+                <button type="button" class="chip-btn" data-add="15000">+15rb</button>
+                <button type="button" class="chip-btn" data-add="25000">+25rb</button>
+                <button type="button" class="chip-btn" data-add="50000">+50rb</button>
+                <button type="button" class="chip-btn" data-add="100000">+100rb</button>
+              </div>
+            </div>
+
+            <!-- Category & Date Row -->
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="tx-category" class="form-label">Kategori</label>
+                  <button type="button" class="inline-pro-link" id="add-custom-cat-btn" title="Tambah kategori kustom (Pro)">
+                    + Kustom <span class="pro-tag">PRO</span>
+                  </button>
+                </div>
+                <select id="tx-category" name="category" class="form-input form-select" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-date" class="form-label">Tanggal</label>
+                <input type="date" id="tx-date" name="date" class="form-input" required />
+              </div>
+            </div>
+
+            <!-- Note Field -->
+            <div class="form-group">
+              <label for="tx-note" class="form-label">Catatan Singkat</label>
+              <input
+                type="text"
+                id="tx-note"
+                name="note"
+                class="form-input"
+                placeholder="Contoh: Makan siang warteg, print tugas..."
+                maxlength="80"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              Simpan Transaksi
+            </button>
+          </form>
+        </section>
+
+        <!-- Transaction History Card -->
+        <section class="card" aria-label="Riwayat transaksi">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title">Riwayat Transaksi</h2>
+              <p class="card-subtitle" id="history-subtitle">Menampilkan 0 transaksi bulan ini</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="export-csv-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export CSV
+              <span class="pro-tag" id="export-pro-tag">PRO</span>
+            </button>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="filter-pills" role="tablist" aria-label="Filter tipe transaksi">
+              <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+              <button type="button" class="filter-pill" data-filter="expense">Pengeluaran</button>
+              <button type="button" class="filter-pill" data-filter="income">Pemasukan</button>
+            </div>
+
+            <div class="filter-inputs">
+              <select id="filter-category" class="form-input form-select input-sm" aria-label="Filter kategori">
+                <option value="all">Semua Kategori</option>
+              </select>
+              <input
+                type="search"
+                id="filter-search"
+                class="form-input input-sm"
+                placeholder="Cari catatan..."
+                aria-label="Cari transaksi"
+              />
+            </div>
+          </div>
+
+          <ul class="tx-list" id="tx-list" aria-live="polite"></ul>
+        </section>
+      </div>
+
+      <!-- Right Column: Simple Charts + Premium Features Preview -->
+      <div class="workspace-right">
+        <!-- Simple Charts Card -->
+        <section class="card" aria-label="Ringkasan grafik keuangan">
+          <div class="card-header">
+            <h2 class="section-title">Ringkasan Grafik</h2>
+            <div class="mini-tabs" role="tablist" aria-label="Mode grafik">
+              <button type="button" class="mini-tab active" data-chart="category" id="tab-chart-category">Kategori</button>
+              <button type="button" class="mini-tab" data-chart="cashflow" id="tab-chart-cashflow">Arus Kas</button>
+            </div>
+          </div>
+
+          <!-- Chart View 1: Donut by Category -->
+          <div id="chart-view-category" class="chart-panel">
+            <div class="donut-layout">
+              <div class="donut-wrap" id="donut-chart-container"></div>
+              <ul class="chart-legend" id="donut-legend"></ul>
+            </div>
+          </div>
+
+          <!-- Chart View 2: Bar Chart Income vs Expense & Weekly -->
+          <div id="chart-view-cashflow" class="chart-panel hidden">
+            <div class="bar-chart-wrap" id="cashflow-chart-container"></div>
+            <div class="weekly-section">
+              <h3 class="mini-heading">Pengeluaran per Minggu Bulan Ini</h3>
+              <div class="weekly-bars" id="weekly-chart-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Freemium Pro Features Card -->
+        <section class="card pro-feature-card" aria-label="Fitur premium mahasiswa">
+          <div class="card-header">
+            <div class="pro-header-title">
+              <h2 class="section-title">Fitur SakuKampus Pro</h2>
+              <span class="pro-tag pro-tag-solid" id="pro-section-badge">FREEMIUM</span>
+            </div>
+            <button type="button" class="btn-link" id="toggle-pro-quick-btn">Lihat Paket</button>
+          </div>
+
+          <div class="pro-widgets-container" id="pro-widgets-container">
+            <!-- Sub-widget 1: Savings Goals -->
+            <div class="pro-subblock">
+              <div class="pro-subblock-head">
+                <h3 class="mini-heading">Target Tabungan Mahasiswa</h3>
+                <button type="button" class="btn-link btn-xs" id="add-goal-btn">+ Tambah Target</button>
+              </div>
+              <div class="goals-list" id="goals-list"></div>
+            </div>
+
+            <!-- Sub-widget 2: Per-Category Mini Budgets -->
+            <div class="pro-subblock">
+              <div class="pro-subblock-head">
+                <h3 class="mini-heading">Batas per Kategori (Top 3)</h3>
+                <span class="muted-xs">Otomatis dari transaksi</span>
+              </div>
+              <div class="cat-budget-list" id="cat-budget-list"></div>
+            </div>
+
+            <!-- Lock Overlay (Visible in Free Mode) -->
+            <div class="pro-lock-overlay" id="pro-lock-overlay">
+              <div class="lock-box">
+                <div class="lock-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <p class="lock-title">Buka Target Tabungan &amp; Batas per Kategori</p>
+                <p class="lock-desc">Dapatkan kontrol detail, kategori kustom, dan export CSV mulai Rp 12.400/bln khusus mahasiswa.</p>
+                <button type="button" class="btn btn-gold btn-sm" id="unlock-pro-card-btn">
+                  Lihat SakuKampus Pro
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Freemium Pricing Comparison Section -->
+    <section class="pricing-section" id="paket-freemium" aria-label="Perbandingan paket gratis dan pro">
+      <div class="pricing-header">
+        <div>
+          <span class="eyebrow">Model Pendapatan · Freemium</span>
+          <h2 class="pricing-title">Mulai Gratis, Upgrade Saat Butuh Lebih</h2>
+          <p class="pricing-subtitle">Fitur dasar pencatatan mahasiswa gratis selamanya. Fitur lanjutan tersedia di paket Pro terjangkau.</p>
+        </div>
+        <div class="billing-toggle" role="group" aria-label="Pilih periode langganan">
+          <button type="button" class="billing-btn active" data-billing="monthly" id="billing-monthly-btn">Bulanan</button>
+          <button type="button" class="billing-btn" data-billing="yearly" id="billing-yearly-btn">
+            Tahunan <span class="save-badge">-35%</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free Plan -->
+        <article class="card pricing-card" id="plan-card-free">
+          <div class="plan-head">
+            <div>
+              <h3 class="plan-name">Gratis (MVP)</h3>
+              <p class="plan-tagline">Cukup untuk mencatat harian &amp; jaga anggaran kos.</p>
+            </div>
+            <span class="plan-current-badge" id="badge-current-free">Paket Aktif</span>
+          </div>
+          <div class="plan-price">
+            <span class="price-num">Rp 0</span>
+            <span class="price-period">/ selamanya</span>
+          </div>
+          <ul class="plan-features">
+            <li>Catat pemasukan &amp; pengeluaran harian tanpa batas</li>
+            <li>10 kategori standar kebutuhan mahasiswa</li>
+            <li>1 batas anggaran bulanan &amp; estimasi aman harian</li>
+            <li>Ringkasan grafik donat kategori &amp; arus kas dasar</li>
+            <li>Tersimpan lokal di browser tanpa perlu akun</li>
+          </ul>
+          <button type="button" class="btn btn-outline btn-full" id="select-free-plan-btn">
+            Gunakan Paket Gratis
+          </button>
+        </article>
+
+        <!-- Pro Plan -->
+        <article class="card pricing-card pricing-card-pro" id="plan-card-pro">
+          <div class="plan-head">
+            <div>
+              <div class="plan-name-row">
+                <h3 class="plan-name">Pro Mahasiswa</h3>
+                <span class="pro-tag pro-tag-solid">POPULER</span>
+              </div>
+              <p class="plan-tagline">Untuk mahasiswa yang ingin menabung &amp; evaluasi detail.</p>
+            </div>
+            <span class="plan-current-badge pro-active-badge hidden" id="badge-current-pro">Pro Aktif</span>
+          </div>
+          <div class="plan-price">
+            <span class="price-num" id="pro-price-display">Rp 19.000</span>
+            <span class="price-period" id="pro-period-display">/ bulan</span>
+          </div>
+          <p class="price-note" id="pro-price-note">Tanpa komitmen, batalkan kapan saja.</p>
+          <ul class="plan-features">
+            <li>Semua fitur paket Gratis (MVP)</li>
+            <li><strong>Export laporan CSV / Excel</strong> bulanan sekali klik</li>
+            <li><strong>Target tabungan mahasiswa</strong> (Laptop, Wisuda, Dana Darurat)</li>
+            <li><strong>Batas anggaran per kategori</strong> otomatis</li>
+            <li><strong>Kategori kustom</strong> sesuai kebutuhan kampus</li>
+          </ul>
+          <button type="button" class="btn btn-gold btn-full" id="select-pro-plan-btn">
+            Coba Simulasi Pro (Demo)
+          </button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        <strong>SakuKampus</strong> · Aplikasi pencatat keuangan mahasiswa tanpa database (tersimpan lokal di browser).
+      </p>
+      <div class="footer-actions">
+        <button type="button" class="btn-link" id="load-demo-btn">Muat Data Contoh</button>
+        <span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="btn-link text-danger" id="reset-data-btn">Kosongkan Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Edit Monthly Budget -->
+  <div class="modal-backdrop hidden" id="budget-modal" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="budget-modal-title">Atur Batas Anggaran Bulanan</h3>
+        <button type="button" class="icon-btn modal-close" data-close="budget-modal" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="budget-form" class="modal-body">
+        <p class="modal-desc">Tentukan batas maksimal pengeluaranmu untuk bulan <strong id="budget-modal-month">ini</strong>.</p>
+        <div class="form-group">
+          <label for="budget-limit-input" class="form-label">Batas Anggaran (Rp)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">Rp</span>
+            <input type="text" inputmode="numeric" id="budget-limit-input" class="form-input amount-input" required />
+          </div>
+          <div class="quick-amounts">
+            <button type="button" class="chip-btn budget-preset" data-budget="1000000">Rp 1 jt</button>
+            <button type="button" class="chip-btn budget-preset" data-budget="1500000">Rp 1,5 jt</button>
+            <button type="button" class="chip-btn budget-preset" data-budget="2000000">Rp 2 jt</button>
+            <button type="button" class="chip-btn budget-preset" data-budget="2500000">Rp 2,5 jt</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="budget-modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Batas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Freemium Upgrade / Demo Pro -->
+  <div class="modal-backdrop hidden" id="pro-modal" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="pro-tag pro-tag-solid">SAKUKAMPUS PRO</span>
+          <h3 class="modal-title" id="pro-modal-title">Buka Fitur Premium Mahasiswa</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close="pro-modal" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="pro-context-banner hidden" id="pro-context-banner"></div>
+        <p class="modal-desc">
+          Versi <strong>Gratis (MVP)</strong> sudah mencakup pencatatan dasar, batas bulanan, dan grafik ringkasan. Upgrade ke <strong>Pro</strong> untuk mengelola keuangan kuliah lebih rapi:
+        </p>
+        <ul class="modal-pro-list">
+          <li><strong>Export CSV / Excel</strong> — Unduh laporan pengeluaran bulanan siap cetak atau kirim ke orang tua.</li>
+          <li><strong>Target Tabungan</strong> — Pantau progres dana darurat, laptop baru, atau biaya wisuda.</li>
+          <li><strong>Batas per Kategori</strong> — Ketahui pos mana yang paling cepat boros setiap bulan.</li>
+          <li><strong>Kategori Kustom</strong> — Tambahkan kategori bebas seperti UKM, Skripsi, atau Kostan.</li>
+        </ul>
+        <div class="modal-price-box">
+          <div>
+            <span class="modal-price-label">Tarif Mahasiswa</span>
+            <div class="modal-price-val">Rp 19.000<small>/bulan</small> <span class="muted-xs">atau Rp 149.000/tahun</span></div>
+          </div>
+        </div>
+        <p class="demo-disclaimer">
+          Catatan: Karena aplikasi ini berjalan tanpa database &amp; payment gateway, kamu bisa mencoba seluruh fitur premium secara langsung melalui tombol simulasi di bawah.
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="pro-modal">Nanti Saja</button>
+          <button type="button" class="btn btn-gold" id="modal-toggle-pro-btn">Aktifkan Simulasi Pro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Category (Pro) -->
+  <div class="modal-backdrop hidden" id="category-modal" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="category-modal-title">Tambah Kategori Kustom</h3>
+        <button type="button" class="icon-btn modal-close" data-close="category-modal" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="custom-category-form" class="modal-body">
+        <div class="form-group">
+          <label for="custom-cat-type" class="form-label">Jenis Kategori</label>
+          <select id="custom-cat-type" class="form-input form-select">
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="custom-cat-name" class="form-label">Nama Kategori</label>
+          <input type="text" id="custom-cat-name" class="form-input" placeholder="Contoh: Organisasi / Skripsi" maxlength="28" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Warna Label</label>
+          <div class="color-picker-row" id="custom-cat-colors">
+            <button type="button" class="color-swatch active" data-color="#0F766E" style="background:#0F766E" aria-label="Teal"></button>
+            <button type="button" class="color-swatch" data-color="#2563EB" style="background:#2563EB" aria-label="Biru"></button>
+            <button type="button" class="color-swatch" data-color="#D97706" style="background:#D97706" aria-label="Amber"></button>
+            <button type="button" class="color-swatch" data-color="#DC2626" style="background:#DC2626" aria-label="Merah"></button>
+            <button type="button" class="color-swatch" data-color="#7C3AED" style="background:#7C3AED" aria-label="Ungu"></button>
+            <button type="button" class="color-swatch" data-color="#059669" style="background:#059669" aria-label="Hijau"></button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="category-modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Tambah Kategori</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Savings Goal (Pro) -->
+  <div class="modal-backdrop hidden" id="goal-modal" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="goal-modal-title">Target Tabungan Baru</h3>
+        <button type="button" class="icon-btn modal-close" data-close="goal-modal" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="goal-form" class="modal-body">
+        <div class="form-group">
+          <label for="goal-name-input" class="form-label">Nama Target</label>
+          <input type="text" id="goal-name-input" class="form-input" placeholder="Contoh: Dana Wisuda / SSD Laptop" maxlength="32" required />
+        </div>
+        <div class="form-group">
+          <label for="goal-target-input" class="form-label">Target Nominal (Rp)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">Rp</span>
+            <input type="text" inputmode="numeric" id="goal-target-input" class="form-input amount-input" placeholder="1.000.000" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="goal-saved-input" class="form-label">Sudah Terkumpul (Rp)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">Rp</span>
+            <input type="text" inputmode="numeric" id="goal-saved-input" class="form-input amount-input" placeholder="250.000" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="goal-modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
