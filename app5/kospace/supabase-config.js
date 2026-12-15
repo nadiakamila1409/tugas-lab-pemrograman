@@ -1,6 +1,6 @@
 
-const SUPABASE_URL = 'https://rygqrzohssndwhhfacux.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xKDCeFec31xujhZhxh5xpg_HszZiSCK';
+const SUPABASE_URL = 'https://ISI DENGAN SUPABASE URL MILIKMU';
+const SUPABASE_PUBLISHABLE_KEY = 'ISI DENGAN SUPABASE PUBLISHABLE KEY MILIKMU';
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
