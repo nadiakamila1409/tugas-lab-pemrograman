@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#192B24">
+  <meta name="description" content="KosSpace membantu pemilik kos mengelola kamar, penghuni, tagihan, keuangan, dan perawatan properti.">
+  <title>KosSpace — Manajemen Kos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- HALAMAN AUTENTIKASI KOSSPACE -->
+  <section id="auth-screen" hidden>
+    <div class="auth-container">
+      <div class="auth-brand">
+        <i>K</i>
+        <span>KOSSPACE</span>
+      </div>
+
+      <div class="auth-card">
+        <!-- FORM LOGIN -->
+        <div id="login-panel">
+          <h1>Selamat Datang!</h1>
+          <p>Masuk ke akun KosSpace untuk mengelola kos Anda.</p>
+
+          <form id="login-form">
+            <div class="auth-field">
+              <label for="login-email">Email</label>
+              <input
+                id="login-email"
+                type="email"
+                placeholder="Masukkan email"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="login-password">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+              >
+            </div>
+
+            <button type="submit" class="auth-submit">
+              Masuk
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            Belum punya akun?
+            <button type="button" data-auth-view="signup">
+              Daftar sekarang
+            </button>
+          </p>
+        </div>
+
+        <!-- FORM REGISTRASI -->
+        <div id="signup-panel" hidden>
+          <h1>Buat Akun Baru</h1>
+          <p>Mulai kelola bisnis kos Anda dengan lebih mudah.</p>
+
+          <form id="signup-form">
+            <div class="auth-field">
+              <label for="signup-name">Nama lengkap</label>
+              <input
+                id="signup-name"
+                type="text"
+                placeholder="Masukkan nama lengkap"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-email">Email</label>
+              <input
+                id="signup-email"
+                type="email"
+                placeholder="Masukkan email"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-password">Password</label>
+              <input
+                id="signup-password"
+                type="password"
+                placeholder="Minimal 6 karakter"
+                autocomplete="new-password"
+                minlength="6"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-confirm">Konfirmasi password</label>
+              <input
+                id="signup-confirm"
+                type="password"
+                placeholder="Ulangi password"
+                autocomplete="new-password"
+                minlength="6"
+                required
+              >
+            </div>
+
+            <button type="submit" class="auth-submit">
+              Daftar
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            Sudah punya akun?
+            <button type="button" data-auth-view="login">
+              Masuk
+            </button>
+          </p>
+        </div>
+
+        <!-- PESAN STATUS AUTENTIKASI -->
+        <div id="auth-message" role="status" aria-live="polite"></div>
+      </div>
+
+      <p class="auth-footer">
+        © 2026 KosSpace. Kelola Kos Lebih Praktis.
+      </p>
+    </div>
+  </section>
+
+  <!-- AKHIR HALAMAN AUTENTIKASI -->
+
+  <aside id="sb" aria-label="Navigasi utama">
+    <div class="logo"><i>K</i><span>KOSSPACE</span></div>
+    <nav id="nav" aria-label="Menu aplikasi"></nav>
+    <div class="side-f">
+      <b id="sk">KosSpace</b>
+      <span id="sl">Manajemen kos</span>
+    </div>
+  </aside>
+
+  <div id="sc" class="scrim" aria-hidden="true"></div>
+
+  <main>
+    <header class="top">
+      <button id="mn" class="ib menu" type="button" aria-label="Buka menu">☰</button>
+      <h2 id="pt">Dashboard</h2>
+      <span class="sp"></span>
+      <input id="q" class="srch" type="search" placeholder="Cari..." aria-label="Cari data">
+      <button id="bell" class="ib" type="button" aria-label="Notifikasi">♧<em id="bc" style="display:none">0</em></button>
+      <div id="ua" class="av" aria-label="Inisial pemilik">KS</div>
+      <button id="logout-btn" class="ib" type="button">
+  Keluar
+</button>
+      <div id="np" role="status" aria-live="polite"></div>
+    </header>
+    <section id="view" aria-live="polite"></section>
+  </main>
+
+  <div id="ov" role="presentation">
+    <section id="md" role="dialog" aria-modal="true" aria-label="Form aplikasi"></section>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
