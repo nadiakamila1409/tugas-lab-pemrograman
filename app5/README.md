@@ -8,6 +8,7 @@ Dengan KosSpace, pemilik kos dapat mengelola kamar, penghuni, tagihan, pembayara
 
 🌐 **Live Demo:** https://kosspace-software-manajemen-kos-anda.netlify.app/
 
+- Jika baru menggunakan kosspace maka anda harus daftar akun dulu dengan meng klik (daftar sekarang) pada website
 - Website ini benar-benar bisa menyimpan data anda, jadi jangan khawatir jika halaman ter refresh. Anda bisa login kembali menggunakan akun yang sudah di daftarkan.
 - Website ini menggunakan fungsi satu akun hanya bisa mengelola 1 kos, jadi apabila anda mau mengelola kos lain anda harus mendaftar menggunakan email baru.
 - Website ini telah memakai database dari supabase. Jadi tidak perlu khawatir data antara akun 1 dan 2 akan tercampur.
