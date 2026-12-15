@@ -1,75 +1,159 @@
-[readme_kospace.md](https://github.com/user-attachments/files/35419546/readme_kospace.md)
+# 🏠 KosSpace
 
-# KOSPACE — Manage Your Boarding House Smarter
+### Kelola Kos Lebih Praktis. Semua dalam Satu Tempat.
 
-**KOSPACE** adalah aplikasi web manajemen kos (*Boarding House Management System*) berbasis *client-side* yang dirancang untuk membantu pemilik kos skala kecil hingga menengah di Indonesia mengelola operasional harian—mulai dari ketersediaan kamar, data penghuni, penagihan sewa, arus kas keuangan, hingga laporan perbaikan (*maintenance*)—dalam satu dashboard terpadu.
+**KosSpace** adalah aplikasi berbasis web (SaaS) untuk membantu pemilik rumah kos mengelola operasional properti secara lebih praktis, terstruktur, dan efisien.
+
+Dengan KosSpace, pemilik kos dapat mengelola kamar, penghuni, tagihan, pembayaran, pemeliharaan, dan keuangan melalui satu dashboard.
+
+🌐 **Live Demo:** https://kosspace-software-manajemen-kos-anda.netlify.app/
+Website ini benar-benar bisa menyimpan data anda, jadi jangan khawatir jika halaman ter refresh. Anda bisa login kembali menggunakan akun yang sudah di daftarkan.
+Website ini menggunakan fungsi satu akun hanya bisa mengelola 1 kos, jadi apabila anda mau mengelola kos lain anda harus mendaftar menggunakan email baru.
+Website ini telah memakai database dari supabase. Jadi tidak perlu khawatir data antara akun 1 dan 2 akan tercampur.
+---
+
+## ✨ Fitur
+
+- 📊 **Dashboard** — Ringkasan informasi dan kondisi bisnis kos.
+- 🏢 **Manajemen Kamar** — Mengelola kamar, harga sewa, dan fasilitas.
+- 👥 **Manajemen Penghuni** — Mengelola data penghuni, masa sewa, dan status tinggal.
+- 🧾 **Manajemen Tagihan** — Membuat dan mengelola tagihan penghuni.
+- 💳 **Pembayaran** — Mencatat pembayaran tagihan.
+- 🔧 **Pemeliharaan** — Mencatat laporan kerusakan dan biaya perbaikan.
+- 💰 **Keuangan** — Mencatat pemasukan dan pengeluaran.
+- 🔐 **Autentikasi** — Registrasi, login, dan logout menggunakan Supabase Auth.
+- 🛡️ **Keamanan Data** — Menggunakan Row Level Security (RLS) untuk membatasi akses data setiap pengguna.
 
 ---
 
-## ✨ Fitur Utama
+## 🛠️ Teknologi
 
-1. **Dashboard Ringkasan**
-   - Pemantauan jumlah total kamar, kamar terisi (beserta persentase okupansi), kamar kosong, dan pemasukan bulan berjalan secara *real-time*.
-   - Grafik perbandingan pemasukan dan pengeluaran 6 bulan terakhir.
-   - Visualisasi *donut chart* status ketersediaan kamar.
-   - Daftar tagihan yang belum lunas dan log aktivitas terbaru.
-
-2. **Manajemen Data Kamar**
-   - Tambah, edit, detail, dan hapus data kamar beserta harga sewa dan fasilitas.
-   - Filter status kamar (**Terisi**, **Kosong**, **Maintenance**) dan pencarian nomor kamar.
-   - Status kamar terisi otomatis mengikuti data penghuni aktif.
-
-3. **Manajemen Penghuni**
-   - Pencatatan data lengkap penyewa (kontak, tanggal masuk/keluar, nominal sewa, dan deposit).
-   - Alur **Check-in** dan **Check-out** yang otomatis memperbarui ketersediaan kamar.
-   - Riwayat tagihan dan pembayaran per penghuni.
-
-4. **Tagihan & Pembayaran**
-   - Pembuatan tagihan bulanan otomatis untuk seluruh penghuni aktif (*batch generate*) maupun satuan.
-   - Dukungan **pembayaran penuh maupun cicilan/sebagian**.
-   - Status tagihan otomatis (**Belum dibayar**, **Dibayar sebagian**, **Lunas**, **Terlambat**).
-
-5. **Keuangan & Arus Kas**
-   - Pencatatan pemasukan dan pengeluaran berdasarkan kategori (Listrik, Air, Internet, Kebersihan, Perbaikan, dll.).
-   - Sinkronisasi otomatis dari pembayaran sewa dan biaya perbaikan yang selesai.
-   - Perhitungan total pemasukan, pengeluaran, dan arus kas bersih dengan filter rentang tanggal dan kategori.
-
-6. **Maintenance (Perbaikan Fasilitas)**
-   - Pelaporan kerusakan kamar/fasilitas beserta status pengerjaan (**Baru**, **Diproses**, **Selesai**) dan biaya perbaikan.
-   - Opsi menandai kamar berstatus **Maintenance** selama perbaikan berlangsung.
-
-7. **Pengaturan & Persistensi Data**
-   - Penyimpanan data otomatis di browser menggunakan **LocalStorage** sehingga data tetap aman saat halaman di-*refresh*.
-   - Fitur **Reset Data Demo** untuk mengembalikan contoh data awal (*Kos Tembalang*).
+| Teknologi | Kegunaan |
+|---|---|
+| HTML5 | Struktur aplikasi |
+| CSS3 | Tampilan dan desain |
+| JavaScript | Logika dan interaksi |
+| Supabase | Backend, database, autentikasi |
+| PostgreSQL | Sistem database |
+| Netlify | Hosting dan deployment |
 
 ---
 
-## 🛠️ Teknologi yang Digunakan
-
-- **HTML5** — Struktur semantik aplikasi.
-- **CSS3** — Desain responsif bergaya modern SaaS (*CSS Variables*, *Grid*, *Flexbox*).
-- **Vanilla JavaScript (ES6+)** — Logika aplikasi, manajemen state, validasi form, dan rendering dinamis tanpa framework eksternal.
-- **SVG** — Visualisasi grafik batang dan *donut chart* ringan tanpa library tambahan.
-- **LocalStorage API** — Penyimpanan data lokal di sisi klien.
-
----
-
-## 📂 Struktur Folder
+## 📂 Struktur Proyek
 
 ```text
-kospace/
-├── index.html   # Struktur utama halaman dan modal aplikasi
-├── style.css    # Styling komponen, layout dashboard, dan tampilan responsif
-├── script.js    # Logika bisnis, data dummy, chart SVG, dan manajemen LocalStorage
-└── README.md    # Dokumentasi proyek
+KosSpace/
+│
+├── index.html
+├── style.css
+├── script.js
+├── script-backup.js
+├── supabase-config.example.js
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## 🚀 Cara Menjalankan
+## 🚀 Cara Menjalankan Proyek
 
-Karena aplikasi ini bersifat *standalone* tanpa memerlukan *backend* atau proses *build*:
+### 1. Clone Repository
 
-1. Clone atau unduh folder `kospace/` dari repository ini.
-2. Buka file `kospace/index.html` langsung di browser (Chrome, Edge, Firefox, Safari) dengan cara *double-click*, atau jalankan melalui ekstensi **Live Server** di VS Code.
-3. Aplikasi siap digunakan dengan data contoh **Kos Tembalang**.
+### 2. Masuk ke Folder Proyek
+
+```bash
+cd KosSpace
+```
+
+### 3. Buat Proyek Supabase Sendiri
+
+KosSpace menggunakan Supabase sebagai backend. Oleh karena itu, setiap developer yang ingin menjalankan proyek ini wajib memiliki proyek Supabase sendiri.
+
+Langkah-langkah:
+
+1. Buat akun di [Supabase](https://supabase.com/).
+2. Buat proyek Supabase baru.
+3. Siapkan database dan tabel sesuai kebutuhan KosSpace.
+4. Buka menu **Project Settings → API Keys**.
+5. Salin **Project URL** dan **Publishable Key** milik proyek Supabase kamu sendiri.
+
+**Penting:** Jangan menggunakan API Key milik developer asli KosSpace.
+
+### 4. Konfigurasi Supabase
+
+Bukaa `supabase-config.js` dan masukkan kredensial Supabase milikmu sendiri.
+
+Contoh format konfigurasi:
+
+```javascript
+const SUPABASE_URL = "MASUKKAN_PROJECT_URL";
+const SUPABASE_KEY = "MASUKKAN_PUBLISHABLE_KEY";
+```
+
+Sesuaikan nama variabel dan formatnya dengan struktur konfigurasi yang digunakan dalam kode aplikasi.
+
+### 5. Jalankan Aplikasi
+
+Buka folder proyek menggunakan Visual Studio Code.
+
+Jalankan file `index.html` menggunakan ekstensi Live Server atau server lokal lainnya.
+
+---
+
+## 🔐 Keamanan dan Konfigurasi API
+
+Setiap pengguna repository ini bertanggung jawab atas konfigurasi Supabase miliknya sendiri.
+
+Beberapa hal yang perlu diperhatikan:
+
+- Gunakan Supabase Project URL milik sendiri.
+- Gunakan Supabase Publishable Key milik sendiri.
+- Aktifkan dan konfigurasi Row Level Security (RLS).
+- Jangan pernah memasukkan Secret Key atau Service Role Key ke dalam frontend.
+- Jangan mengunggah file `supabase-config.js` yang berisi konfigurasi pribadi ke repository publik.
+- Jangan membagikan password database atau kredensial rahasia lainnya.
+
+File `supabase-config.js` sengaja tidak ditulis dengan API Key asli dalam repository karena setiap pengguna harus mengonfigurasikannya sendiri.
+
+---
+
+## 🌱 Rencana Pengembangan
+
+KosSpace masih terus dikembangkan. Beberapa rencana pengembangan ke depan:
+
+- Penyempurnaan fitur pengelolaan kos.
+- Peningkatan keamanan dan performa aplikasi.
+- Pengembangan sistem langganan (subscription).
+- Integrasi payment gateway.
+- Fitur dukungan atau donasi untuk kreator.
+- Pengembangan fitur berdasarkan kebutuhan pengguna.
+
+---
+
+## 🎯 Tujuan Proyek
+
+KosSpace dibuat untuk membantu pemilik rumah kos, khususnya pemilik kos skala kecil dan menengah, dalam mengelola bisnis kos secara lebih mudah melalui teknologi digital.
+
+Harapannya, KosSpace dapat menjadi solusi pengelolaan kos yang bermanfaat bagi pemilik kos di Indonesia.
+
+---
+
+## 👨‍💻 Developer
+
+**KosSpace** dikembangkan secara independen oleh Nesa Amelia sebagai proyek SaaS untuk pengelolaan rumah kos.
+
+Dibangun dengan semangat belajar, berinovasi, dan menciptakan solusi digital yang bermanfaat.
+
+---
+
+## ⭐ Dukungan
+
+Jika kamu merasa proyek ini bermanfaat:
+
+- Berikan ⭐ Star pada repository ini.
+- Bagikan kepada orang yang membutuhkan.
+- Berikan masukan atau laporkan bug melalui Issues.
+
+Terima kasih telah mengunjungi repository KosSpace!
+
+**KosSpace — Kelola Kos Lebih Praktis.**
