@@ -1,0 +1,24 @@
+SELECT
+    has_table_privilege(
+        'authenticated',
+        'public.properties',
+        'SELECT'
+    ) AS can_select,
+
+    has_table_privilege(
+        'authenticated',
+        'public.properties',
+        'INSERT'
+    ) AS can_insert,
+
+    has_table_privilege(
+        'authenticated',
+        'public.properties',
+        'UPDATE'
+    ) AS can_update,
+
+    has_table_privilege(
+        'authenticated',
+        'public.properties',
+        'DELETE'
+    ) AS can_delete;
