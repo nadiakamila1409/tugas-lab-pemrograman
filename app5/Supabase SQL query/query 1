@@ -1,0 +1,335 @@
+
+-- =====================================================
+-- KOSSPACE DATABASE
+-- Phase 2: Database Structure and Security
+-- =====================================================
+
+-- 1. PROFILES
+CREATE TABLE IF NOT EXISTS public.profiles (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    full_name TEXT,
+    phone TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Automatically create profile after registration
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+    INSERT INTO public.profiles (id, full_name)
+    VALUES (
+        NEW.id,
+        NEW.raw_user_meta_data ->> 'full_name'
+    );
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+
+-- 2. PROPERTIES
+CREATE TABLE IF NOT EXISTS public.properties (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    location TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+-- 3. ROOMS
+CREATE TABLE IF NOT EXISTS public.rooms (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+    room_number TEXT NOT NULL,
+    floor_number INTEGER DEFAULT 1,
+    monthly_price NUMERIC(14,2) NOT NULL CHECK (monthly_price >= 0),
+    facilities TEXT[] DEFAULT '{}',
+    manual_maintenance BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (property_id, room_number)
+);
+
+
+-- 4. TENANTS
+CREATE TABLE IF NOT EXISTS public.tenants (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE RESTRICT,
+    full_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    email TEXT,
+    check_in DATE NOT NULL,
+    check_out DATE,
+    monthly_price NUMERIC(14,2) NOT NULL CHECK (monthly_price >= 0),
+    deposit NUMERIC(14,2) DEFAULT 0 CHECK (deposit >= 0),
+    status TEXT NOT NULL DEFAULT 'Aktif'
+        CHECK (status IN ('Aktif', 'Keluar')),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    CHECK (check_out IS NULL OR check_out >= check_in)
+);
+
+
+-- 5. BILLS
+CREATE TABLE IF NOT EXISTS public.bills (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+    tenant_id UUID NOT NULL REFERENCES public.tenants(id) ON DELETE RESTRICT,
+    period DATE NOT NULL,
+    invoice_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    amount NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    CHECK (due_date >= invoice_date),
+    UNIQUE (tenant_id, period)
+);
+
+
+-- 6. BILL PAYMENTS
+CREATE TABLE IF NOT EXISTS public.bill_payments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    bill_id UUID NOT NULL REFERENCES public.bills(id) ON DELETE CASCADE,
+    payment_date DATE NOT NULL,
+    amount NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+    method TEXT NOT NULL
+        CHECK (method IN ('Transfer', 'Tunai', 'QRIS')),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+-- 7. MAINTENANCE
+CREATE TABLE IF NOT EXISTS public.maintenance (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE RESTRICT,
+    title TEXT NOT NULL,
+    description TEXT,
+    report_date DATE NOT NULL,
+    completion_date DATE,
+    cost NUMERIC(14,2) DEFAULT 0 CHECK (cost >= 0),
+    status TEXT NOT NULL DEFAULT 'Baru'
+        CHECK (status IN ('Baru', 'Diproses', 'Selesai')),
+    affects_room_status BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+-- 8. TRANSACTIONS
+CREATE TABLE IF NOT EXISTS public.transactions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+    type TEXT NOT NULL CHECK (type IN ('in', 'out')),
+    category TEXT NOT NULL,
+    transaction_date DATE NOT NULL,
+    amount NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+    description TEXT,
+    payment_id UUID REFERENCES public.bill_payments(id) ON DELETE SET NULL,
+    maintenance_id UUID REFERENCES public.maintenance(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+-- 9. SUBSCRIPTIONS
+CREATE TABLE IF NOT EXISTS public.subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    plan TEXT NOT NULL DEFAULT 'Free'
+        CHECK (plan IN ('Free', 'Premium')),
+    status TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'pending', 'expired', 'cancelled')),
+    started_at TIMESTAMPTZ DEFAULT NOW(),
+    expires_at TIMESTAMPTZ,
+    payment_provider TEXT,
+    provider_reference TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+-- 10. PAYMENT EVENTS
+CREATE TABLE IF NOT EXISTS public.payment_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    subscription_id UUID REFERENCES public.subscriptions(id) ON DELETE SET NULL,
+    provider TEXT NOT NULL DEFAULT 'xendit',
+    provider_event_id TEXT NOT NULL UNIQUE,
+    event_type TEXT NOT NULL,
+    payload JSONB,
+    processed BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+
+-- =====================================================
+-- INDEXES
+-- =====================================================
+
+CREATE INDEX IF NOT EXISTS idx_properties_owner
+ON public.properties(owner_id);
+
+CREATE INDEX IF NOT EXISTS idx_rooms_property
+ON public.rooms(property_id);
+
+CREATE INDEX IF NOT EXISTS idx_tenants_property
+ON public.tenants(property_id);
+
+CREATE INDEX IF NOT EXISTS idx_bills_tenant
+ON public.bills(tenant_id);
+
+CREATE INDEX IF NOT EXISTS idx_payments_bill
+ON public.bill_payments(bill_id);
+
+CREATE INDEX IF NOT EXISTS idx_transactions_property_date
+ON public.transactions(property_id, transaction_date);
+
+CREATE INDEX IF NOT EXISTS idx_maintenance_property
+ON public.maintenance(property_id);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user
+ON public.subscriptions(user_id);
+
+
+-- =====================================================
+-- SECURITY: ROW LEVEL SECURITY
+-- =====================================================
+
+CREATE OR REPLACE FUNCTION public.is_property_owner(p_property_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.properties
+        WHERE id = p_property_id
+          AND owner_id = (SELECT auth.uid())
+    );
+$$;
+
+GRANT EXECUTE ON FUNCTION public.is_property_owner(UUID)
+TO authenticated;
+
+
+-- Enable RLS
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.properties ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rooms ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tenants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bills ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bill_payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.maintenance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payment_events ENABLE ROW LEVEL SECURITY;
+
+
+-- Profiles: users can only access their own profile
+CREATE POLICY "Users can view own profile"
+ON public.profiles FOR SELECT TO authenticated
+USING (id = (SELECT auth.uid()));
+
+CREATE POLICY "Users can update own profile"
+ON public.profiles FOR UPDATE TO authenticated
+USING (id = (SELECT auth.uid()))
+WITH CHECK (id = (SELECT auth.uid()));
+
+
+-- Properties: users can manage their own properties
+CREATE POLICY "Owners manage own properties"
+ON public.properties FOR ALL TO authenticated
+USING (owner_id = (SELECT auth.uid()))
+WITH CHECK (owner_id = (SELECT auth.uid()));
+
+
+-- Child tables: access only through owned properties
+CREATE POLICY "Owners manage own rooms"
+ON public.rooms FOR ALL TO authenticated
+USING (public.is_property_owner(property_id))
+WITH CHECK (public.is_property_owner(property_id));
+
+CREATE POLICY "Owners manage own tenants"
+ON public.tenants FOR ALL TO authenticated
+USING (public.is_property_owner(property_id))
+WITH CHECK (public.is_property_owner(property_id));
+
+CREATE POLICY "Owners manage own bills"
+ON public.bills FOR ALL TO authenticated
+USING (public.is_property_owner(property_id))
+WITH CHECK (public.is_property_owner(property_id));
+
+CREATE POLICY "Owners manage own payments"
+ON public.bill_payments FOR ALL TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM public.bills b
+        WHERE b.id = bill_id
+          AND public.is_property_owner(b.property_id)
+    )
+)
+WITH CHECK (
+    EXISTS (
+        SELECT 1 FROM public.bills b
+        WHERE b.id = bill_id
+          AND public.is_property_owner(b.property_id)
+    )
+);
+
+CREATE POLICY "Owners manage own maintenance"
+ON public.maintenance FOR ALL TO authenticated
+USING (public.is_property_owner(property_id))
+WITH CHECK (public.is_property_owner(property_id));
+
+CREATE POLICY "Owners manage own transactions"
+ON public.transactions FOR ALL TO authenticated
+USING (public.is_property_owner(property_id))
+WITH CHECK (public.is_property_owner(property_id));
+
+
+-- Subscription: user can read their own subscription
+CREATE POLICY "Users view own subscriptions"
+ON public.subscriptions FOR SELECT TO authenticated
+USING (user_id = (SELECT auth.uid()));
+
+
+-- Payment events: server-side only
+-- No client policies are created.
+
+
+-- =====================================================
+-- API PERMISSIONS
+-- =====================================================
+
+GRANT USAGE ON SCHEMA public TO authenticated;
+
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.properties, public.rooms, public.tenants,
+   public.bills, public.bill_payments, public.maintenance,
+   public.transactions
+TO authenticated;
+
+GRANT SELECT ON public.subscriptions TO authenticated;
+
+-- Do not expose payment events to browser clients.
+REVOKE ALL ON public.payment_events FROM anon, authenticated;
+
+-- =====================================================
+-- END OF KOSSPACE DATABASE SETUP
+-- =====================================================
