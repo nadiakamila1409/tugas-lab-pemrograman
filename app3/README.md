@@ -1,27 +1,52 @@
-# KampusHub — Portal Info Magang, Lomba, dan Beasiswa
-KampusHub adalah aplikasi web terpusat yang dirancang untuk membantu mahasiswa menemukan informasi magang, lomba, dan beasiswa dengan lebih cepat, rapi, dan terstruktur dalam satu platform.
+# 🚀 PeluangKita — Portal Info Magang, Lomba & Beasiswa
 
-# 📌 Latar Belakang Masalah
-Mahasiswa sering kali kesulitan memantau berbagai peluang pengembangan diri karena informasi magang, lomba, dan beasiswa tersebar di banyak kanal yang terpisah (media sosial, grup pesan, poster digital, hingga situs masing-masing penyelenggara). Akibatnya, banyak peluang yang terlewat, sulit disaring sesuai kebutuhan, dan tenggat pendaftaran (deadline) kerap terabaikan.
+**Live Demo Website:** https://peluangmahasiswa.netlify.app/
 
-# 💡 Solusi
-Menghadirkan portal informasi satu pintu yang menyajikan daftar peluang dalam format kartu yang mudah dibaca, dilengkapi fitur pencarian, filter kategori, penanda batas waktu pendaftaran, serta dashboard khusus admin untuk memperbarui katalog informasi secara berkala.
+**PeluangKita** adalah aplikasi web interaktif yang dirancang untuk mempermudah mahasiswa dalam mencari, menyaring, memantau batas waktu pendaftaran (*deadline*), dan menyimpan berbagai informasi magang, kompetisi/lomba, serta beasiswa dalam satu portal terpusat. Website ini dibangun dengan tampilan modern dan responsif agar nyaman diakses melalui laptop maupun smartphone.
 
-# 🔄 Alur Aplikasi
-1. Alur Mahasiswa (Pengguna Umum)
-  a. Membuka halaman utama portal untuk melihat daftar peluang yang tersedia.
-  b. Menggunakan kolom pencarian atau filter (kategori program, sistem pelaksanaan, dan status pendaftaran).
-  c. Menyimpan peluang menarik ke daftar Tersimpan (Bookmark) untuk ditinjau kembali.
-  d. Membuka detail program untuk membaca persyaratan lengkap dan melanjutkan ke tautan pendaftaran resmi.
+---
 
-2. Alur Admin (Pengelola Konten)
-  a. Masuk ke Mode Admin menggunakan PIN autentikasi.
-  b. Menambahkan informasi peluang baru melalui formulir terstruktur.
-  c. Mengubah (update) informasi yang mengalami perubahan jadwal/syarat, mengatur status sorotan (featured), atau menghapus data yang sudah kedaluwarsa.
+## 🎯 Tujuan Website Ini Dibuat
+Informasi peluang seperti magang, lomba, dan beasiswa sering kali tersebar di banyak grup chat dan media sosial sehingga mudah terlewat oleh mahasiswa. **PeluangKita** dibuat untuk:
+1. **Memusatkan informasi** magang, lomba, dan beasiswa dalam satu halaman yang rapi dan terstruktur.
+2. **Mempercepat pencarian peluang** yang sesuai kebutuhan melalui fitur filter kategori, sistem pelaksanaan (`Remote`, `Hybrid`, `Offline`), serta pengurutan berdasarkan *deadline* terdekat.
+3. **Membantu mahasiswa tidak ketinggalan *deadline*** dengan adanya indikator hitung mundur sisa hari dan fitur *bookmark* (simpan peluang).
+4. **Menyediakan alur pengelolaan data yang sederhana** melalui Panel Admin terproteksi sehingga pembaruan informasi dapat dilakukan secara teratur.
 
-# ✨ Fitur Utama (MVP)
-1. Katalog Peluang Terkurasi: Menampilkan judul program, kategori (Magang, Lomba, Beasiswa), penyelenggara, sistem pelaksanaan (Online/Hybrid/Onsite), benefit, dan tanggal penutupan.
-2. Pencarian & Filter Berlapis: Pencarian kata kunci instan serta penyaringan berdasarkan kategori, sistem kegiatan, status buka/tutup, dan urutan prioritas.
-3. Indikator Deadline Otomatis: Penanda visual untuk peluang yang masih dibuka, segera tutup ($< 7$ hari), maupun yang sudah ditutup.
-4. Bookmark / Simpan Favorit: Mahasiswa dapat menyimpan daftar peluang pilihan di browser tanpa perlu registrasi akun yang rumit.
-5. Dashboard Admin (CRUD): Fitur tambah, lihat, ubah, dan hapus data peluang lengkap dengan opsi Featured / Paid Listing.
+---
+
+## ✨ Fitur Utama
+- **Pencarian & Filter Multi-Kriteria:**
+  - Pencarian *real-time* berdasarkan judul, penyelenggara, lokasi, deskripsi, atau tag (seperti `#Paid`, `#BUMN`, `#Fully Funded`).
+  - Filter berdasarkan kategori (`Magang`, `Lomba`, `Beasiswa`) dan sistem pelaksanaan (`Remote / Online`, `Hybrid`, `Offline / On-site`).
+  - Pengurutan daftar berdasarkan *Deadline Terdekat*, *Terbaru Ditambahkan*, atau *Judul A–Z*.
+- **Indikator Countdown Deadline:** Menampilkan sisa hari menuju penutupan pendaftaran secara otomatis beserta penanda warna untuk peluang yang segera tutup ($\le 7$ hari).
+- **Statistik Cepat:** Ringkasan jumlah total peluang, peluang yang masih buka, peluang yang segera tutup, dan jumlah peluang tersimpan.
+- **Bookmark / Simpan Peluang:** Pengunjung dapat menyimpan peluang favorit untuk dilihat kembali dengan cepat.
+- **Dark Mode / Light Mode:** Pilihan tema gelap dan terang yang preferensinya tersimpan otomatis di browser.
+- **Salin Info & Export CSV:** Tombol sekali klik untuk menyalin ringkasan dan link pendaftaran, serta fitur unduh seluruh daftar peluang ke file `.csv`.
+- **Backup Data JSON (Admin):** Memungkinkan admin mengunduh cadangan seluruh data peluang dalam format `.json`.
+
+---
+
+## 🔐 Akses Panel Admin
+Untuk menjaga agar pengelolaan data (tambah, edit, hapus, dan *reset* data demo) tidak bisa diakses sembarang orang, Panel Admin dilengkapi halaman login:
+
+- **Username:** `admin`
+- **Password:** `adminpeluangmahasiswa`
+
+**Hak Akses Admin setelah login:**
+- Menambahkan informasi magang, lomba, atau beasiswa baru beserta tag dan link pendaftaran.
+- Mengedit (`✏️`) dan menghapus (`🗑️`) kartu peluang yang sudah tayang.
+- Mengunduh cadangan data dalam format **JSON** (`Backup JSON`).
+- Mengembalikan data ke daftar awal (`Reset Data Demo`).
+- Sesi login tersimpan di `sessionStorage`, sehingga otomatis terkunci kembali saat tab browser ditutup atau saat menekan tombol **Logout Admin**.
+
+---
+
+## 🛠️ Teknologi yang Digunakan
+- **Frontend:** HTML5, CSS3 (Flexbox, CSS Grid, Custom Properties), dan Vanilla JavaScript
+- **Penyimpanan Client-Side:** `localStorage` (data peluang, bookmark, preferensi tema) & `sessionStorage` (sesi login admin)
+- **Konfigurasi & Hosting:** `netlify.toml` & `_redirects`, di-deploy secara publik melalui **Netlify**
+
+---
