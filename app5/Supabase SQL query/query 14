@@ -1,0 +1,14 @@
+-- Batasi fungsi trigger pendaftaran
+REVOKE EXECUTE
+ON FUNCTION public.handle_new_user()
+FROM PUBLIC;
+
+-- Batasi fungsi pemeriksaan pemilik properti
+REVOKE EXECUTE
+ON FUNCTION public.is_property_owner(uuid)
+FROM PUBLIC;
+
+-- Pastikan pengguna login tetap bisa menggunakan fungsi RLS
+GRANT EXECUTE
+ON FUNCTION public.is_property_owner(uuid)
+TO authenticated;
