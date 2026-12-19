@@ -1,0 +1,18 @@
+SELECT
+  tablename,
+  policyname,
+  cmd,
+  qual,
+  with_check
+FROM pg_policies
+WHERE schemaname = 'public'
+  AND tablename IN (
+    'properties',
+    'rooms',
+    'tenants',
+    'bills',
+    'bill_payments',
+    'maintenance',
+    'transactions'
+  )
+ORDER BY tablename, policyname;
