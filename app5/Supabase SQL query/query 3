@@ -1,0 +1,3 @@
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_properties_one_per_owner
+ON public.properties (owner_id);
