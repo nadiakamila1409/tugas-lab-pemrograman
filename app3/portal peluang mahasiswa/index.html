@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeluangKita v4 — Portal Info Magang, Lomba & Beasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <div class="brand-icon">🚀</div>
+        <div>
+          <h1>PeluangKita <span class="version-pill">v4</span></h1>
+          <p>Hub Magang, Lomba &amp; Beasiswa Mahasiswa</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btnThemeToggle" class="btn btn-icon" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">
+          🌙
+        </button>
+        <button id="btnExportCsv" class="btn btn-outline btn-hide-sm" title="Export daftar peluang ke CSV">
+          📥 Export CSV
+        </button>
+        <button id="btnSavedFilter" class="btn btn-outline">
+          🔖 Tersimpan <span class="count-badge" id="savedCount">0</span>
+        </button>
+        <button id="btnLogoutAdmin" class="btn btn-danger-outline hidden" title="Keluar dari sesi Admin">
+          🔓 Logout Admin
+        </button>
+        <button id="btnOpenAdmin" class="btn btn-primary">
+          🔒 Login Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Status Admin (muncul hanya saat login) -->
+  <div id="adminBanner" class="admin-banner hidden">
+    <div class="container admin-banner-inner">
+      <span>🛡️ Mode <strong>Admin Aktif</strong> — Kelola data peluang (tersimpan otomatis &amp; siap dipublikasikan).</span>
+      <div class="admin-banner-actions">
+        <button id="btnExportJson" class="btn btn-sm-outline-light" title="Download backup data JSON untuk di-commit ke GitHub/Netlify">⬇️ Backup JSON</button>
+        <button id="btnBannerAdd" class="btn btn-sm-light">+ Tambah Peluang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-inner">
+      <div class="hero-badge">✨ Update Peluang Kampus &amp; Nasional 2026</div>
+      <h2>Temukan Jalan Terbaik untuk <span class="gradient-text">Karier &amp; Prestasimu</span></h2>
+      <p>Eksplorasi informasi magang bersertifikat, kompetisi nasional, dan beasiswa pendidikan dengan filter cepat, hitung mundur deadline, serta fitur simpan favorit.</p>
+
+      <!-- Search & Filter Bar -->
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari posisi, penyelenggara, atau kata kunci (misal: UI/UX, BUMN, Remote)..." />
+        </div>
+        <select id="modeSelect" aria-label="Filter Sistem">
+          <option value="Semua">Semua Sistem</option>
+          <option value="Remote">🌐 Remote / Online</option>
+          <option value="Hybrid">🏢 Hybrid</option>
+          <option value="Offline">📍 Offline / On-site</option>
+        </select>
+        <select id="sortSelect" aria-label="Urutkan">
+          <option value="deadline-asc">⏳ Deadline Terdekat</option>
+          <option value="newest">🆕 Terbaru</option>
+          <option value="title-asc">🔤 Judul A–Z</option>
+        </select>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs" id="categoryTabs">
+        <button class="tab active" data-category="Semua">Semua Peluang</button>
+        <button class="tab" data-category="Magang">💼 Magang</button>
+        <button class="tab" data-category="Lomba">🏆 Lomba</button>
+        <button class="tab" data-category="Beasiswa">🎓 Beasiswa</button>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <strong id="statTotal">0</strong>
+          <span>Total Peluang</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong id="statActive">0</strong>
+          <span>Masih Buka</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong id="statUrgent" class="text-danger">0</strong>
+          <span>Segera Tutup (&le;7 Hari)</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong id="statSaved" class="text-primary">0</strong>
+          <span>Tersimpan</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container main-section">
+    <div class="section-header">
+      <div>
+        <h3 id="listTitle">Menampilkan Semua Peluang</h3>
+        <p id="listSubtitle" class="section-subtitle">Klik kartu atau tombol Detail untuk melihat syarat lengkap dan link pendaftaran.</p>
+      </div>
+      <div class="header-tools">
+        <button id="btnResetFilters" class="btn-link hidden">Reset Filter</button>
+        <button id="btnResetData" class="btn-link hidden" title="Kembalikan data awal bawaan">Reset Data Demo</button>
+      </div>
+    </div>
+
+    <div id="opportunityGrid" class="cards-grid">
+      <!-- Kartu dirender lewat script.js -->
+    </div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-emoji">📭</div>
+      <h4>Tidak ada peluang yang cocok</h4>
+      <p>Coba ubah kata kunci pencarian, sistem pelaksanaan, atau pilih kategori lain.</p>
+      <button id="btnEmptyReset" class="btn btn-primary" style="margin-top: 14px;">Tampilkan Semua Peluang</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>© 2026 <strong>PeluangKita</strong> — Dibangun untuk mempermudah mahasiswa meraih peluang terbaik.</p>
+      <p class="footer-note">Siap Deploy ke Netlify &amp; GitHub Pages · Dilengkapi Login Panel Admin</p>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Detail Peluang -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close="detailModal" aria-label="Tutup">✕</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Login Admin -->
+  <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="loginModal"></div>
+    <div class="modal-dialog modal-sm">
+      <button class="modal-close" data-close="loginModal" aria-label="Tutup">✕</button>
+      <div class="login-header">
+        <div class="login-icon">🔐</div>
+        <h3>Login Panel Admin</h3>
+        <p class="modal-subtitle">Masukkan username dan password untuk mengelola informasi peluang.</p>
+      </div>
+
+      <form id="loginForm" class="admin-form">
+        <div id="loginError" class="login-error hidden">
+          ⚠️ Username atau password salah! Silakan coba lagi.
+        </div>
+
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Masukkan username admin" />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Masukkan password" />
+            <button type="button" id="btnTogglePwd" class="btn-eye" title="Lihat/Sembunyikan Password" aria-label="Lihat Password">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 10px;">
+          <button type="button" class="btn btn-outline" data-close="loginModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Panel Admin (Tambah & Edit) -->
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="adminModal"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" data-close="adminModal" aria-label="Tutup">✕</button>
+      <h3 id="adminModalTitle">➕ Tambah Info Peluang Baru</h3>
+      <p class="modal-subtitle">Kelola daftar magang, lomba, dan beasiswa yang tampil di halaman utama.</p>
+
+      <form id="opportunityForm" class="admin-form">
+        <input type="hidden" id="oppId" />
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppTitle">Judul Peluang *</label>
+            <input type="text" id="oppTitle" required placeholder="Contoh: UI/UX Design Intern" />
+          </div>
+          <div class="form-group">
+            <label for="oppCategory">Kategori *</label>
+            <select id="oppCategory" required>
+              <option value="Magang">Magang</option>
+              <option value="Lomba">Lomba</option>
+              <option value="Beasiswa">Beasiswa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppOrganizer">Penyelenggara / Instansi *</label>
+            <input type="text" id="oppOrganizer" required placeholder="Contoh: PT Telkom Indonesia" />
+          </div>
+          <div class="form-group">
+            <label for="oppDeadline">Tanggal Penutupan (Deadline) *</label>
+            <input type="date" id="oppDeadline" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppMode">Sistem Pelaksanaan *</label>
+            <select id="oppMode" required>
+              <option value="Remote">Remote / Online</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Offline">Offline / On-site</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="oppLocation">Lokasi *</label>
+            <input type="text" id="oppLocation" required placeholder="Contoh: Jakarta / Online / Nasional" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="oppBenefit">Benefit Utama *</label>
+            <input type="text" id="oppBenefit" required placeholder="Contoh: Uang Saku & Sertifikat" />
+          </div>
+          <div class="form-group">
+            <label for="oppTags">Tag (pisahkan dengan koma)</label>
+            <input type="text" id="oppTags" placeholder="Contoh: Paid, BUMN, Semester 5+" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="oppLink">Link Pendaftaran *</label>
+          <input type="url" id="oppLink" required placeholder="https://..." />
+        </div>
+
+        <div class="form-group">
+          <label for="oppDesc">Deskripsi &amp; Persyaratan Singkat *</label>
+          <textarea id="oppDesc" rows="3" required placeholder="Tuliskan deskripsi singkat, kriteria peserta, atau berkas yang dibutuhkan..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close="adminModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveOpp">Simpan Publikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
