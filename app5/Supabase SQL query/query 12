@@ -1,0 +1,23 @@
+SELECT
+    p.proname AS function_name,
+    pg_get_userbyid(p.proowner) AS function_owner,
+    CASE
+        WHEN a.grantee = 0 THEN 'PUBLIC'
+        ELSE r.rolname
+    END AS grantee,
+    a.privilege_type,
+    a.is_grantable
+FROM pg_proc p
+JOIN pg_namespace n
+    ON n.oid = p.pronamespace
+CROSS JOIN LATERAL aclexplode(
+    COALESCE(p.proacl, acldefault('f', p.proowner))
+) a
+LEFT JOIN pg_roles r
+    ON r.oid = a.grantee
+WHERE n.nspname = 'public'
+AND p.proname IN (
+    'is_property_owner',
+    'handle_new_user'
+)
+ORDER BY p.proname, grantee;
