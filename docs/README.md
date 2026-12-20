@@ -33,3 +33,7 @@ Sumber pendapatan: Langganan bulanan per jumlah kamar
 4. 	Pelacak status laundry. Alur kerjanya linear dengan beberapa status, sehingga melatih logika kondisi dan pembaruan data. Laundry di sekitar kos mudah dijadikan pengguna uji, dan tidak memerlukan pembayaran daring maupun perangkat keras.
 5. 	Manajemen kos untuk pemilik. Ini latihan klasik CRUD dengan relasi antar tabel (kamar, penghuni, pembayaran). Aturan bisnisnya jelas dan pemilik kos mudah dijumpai untuk wawancara kebutuhan, meski sedikit lebih kompleks dibanding empat ide lainnya.
 
+# HASIL KONTEN PEMASARAN WEBSITE
+Instagram: @pemrograman_kel6
+
+Dari lima aplikasi yang dikembangkan, hanya satu yang dipilih berdasarkan tingkat ketertarikan pengguna, yang diukur melalui engagement rate pemasaran di Instagram, konten website https://kulinerkampus-undip.netlify.app memiliki likes terbanyak.Sehingga website ini ditetapkan sebagai proyek unggulan kelompok. Konten KulinerKampus memperoleh likes terbanyak, sehingga dinilai paling relevan dengan kebutuhan mahasiswa.
